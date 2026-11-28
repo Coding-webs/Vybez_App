@@ -29,18 +29,24 @@ const supabase = (SUPABASE_CONFIGURED && window.supabase)
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         global: {
             fetch: async (input, init = {}) => {
+                // Always enforce the timeout, while still respecting Supabase's abort signal.
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 20000);
-                let signal = controller.signal;
-                if (init.signal && typeof AbortSignal.any === "function") {
-                    signal = AbortSignal.any([init.signal, controller.signal]);
-                } else if (init.signal) {
-                    signal = init.signal;
+                const timeoutId = setTimeout(() => controller.abort(
+                    new DOMException("Request timed out", "TimeoutError")
+                ), 12000);
+                const externalSignal = init.signal;
+                const abortFromExternal = () => controller.abort(
+                    externalSignal.reason || new DOMException("Request aborted", "AbortError")
+                );
+                if (externalSignal) {
+                    if (externalSignal.aborted) abortFromExternal();
+                    else externalSignal.addEventListener("abort", abortFromExternal, { once: true });
                 }
                 try {
-                    return await fetch(input, { ...init, signal });
+                    return await fetch(input, { ...init, signal: controller.signal });
                 } finally {
                     clearTimeout(timeoutId);
+                    externalSignal?.removeEventListener("abort", abortFromExternal);
                 }
             }
         }
@@ -3280,21 +3286,65 @@ loginForm.addEventListener("submit",async e=>{
 function createAccount(){switchAuth("signup");document.getElementById("signupName").focus();}
 function showGuestMode(){currentUser=null;currentProfile=null;currentSettings=null;currentPosts=[];loginScreen.style.display="none";document.body.classList.add("dark");applyGuestMode();}
 function handleHeaderAuth(){if(currentUser){navTo("profile");showToast("Your profile is open");}else{loginScreen.style.display="flex";switchAuth("login");}}
+let appLoadingUserId = null;
 async function showApp(user){
-    currentUser=user||currentUser;if(!currentUser)return;
-    await loadUserData(currentUser);loginScreen.style.display="none";
-    const p=getProfileData(),username=p.displayName||currentUser.email?.split("@")[0]||"Member";
-    document.getElementById("sidebarUsername").textContent=username;
-    document.getElementById("profileName").textContent=username;
-    document.getElementById("avatar").innerHTML=p.avatar&&p.avatar.startsWith("data:image/")?'<img src="'+p.avatar+'" alt="Profile photo" style="width:32px;height:32px;border-radius:50%;object-fit:cover">':escapeHTML((p.avatar||username.charAt(0)).toUpperCase());
-    document.getElementById("accountChip").style.display="flex";document.getElementById("headerAuthBtn").style.display="none";
-    document.getElementById("memberHeadline").textContent="Welcome back, "+username+" — the stage is yours.";
-    document.getElementById("memberCopy").textContent="Your profile, settings and community activity are connected to your account.";
-    document.getElementById("memberAction").innerHTML='<i class="fa-solid fa-user"></i> View profile';
-    document.getElementById("memberAction").onclick=()=>navTo("profile");
-    document.getElementById("homeStats").innerHTML='<div class="stat-card"><strong>1,000</strong><span>Tracks unlocked</span></div><div class="stat-card"><strong>'+artistCatalog.length+'+</strong><span>Artists</span></div><div class="stat-card"><strong>6</strong><span>Shorts previews</span></div><div class="stat-card"><strong><i class="fa-solid fa-shield-halved"></i></strong><span>Member account</span></div>';
-    document.getElementById("sidebarUsername").nextElementSibling.textContent="Signed in member";
-    document.body.classList.add("dark","member-mode");refreshMemberVisualState();updateProfileUI();await loadSettingsPlus();navTo("home");
+    currentUser = user || currentUser;
+    if(!currentUser) return;
+
+    const activeUserId = currentUser.id;
+    // Supabase can emit SIGNED_IN while the submit handler is also running.
+    // Avoid loading the same account and database records twice.
+    if(appLoadingUserId === activeUserId) return;
+    appLoadingUserId = activeUserId;
+
+    // Reveal the app immediately; profile/settings data can finish loading behind it.
+    loginScreen.style.display = "none";
+    document.body.classList.add("dark","member-mode");
+    const quickName = currentUser.user_metadata?.display_name
+        || currentUser.email?.split("@")[0]
+        || "Member";
+    document.getElementById("sidebarUsername").textContent = quickName;
+    document.getElementById("profileName").textContent = quickName;
+    document.getElementById("avatar").textContent = quickName.charAt(0).toUpperCase();
+    document.getElementById("accountChip").style.display = "flex";
+    document.getElementById("headerAuthBtn").style.display = "none";
+    document.getElementById("memberHeadline").textContent = "Welcome back, " + quickName + " — the stage is yours.";
+    document.getElementById("memberCopy").textContent = "Your profile and preferences are loading securely.";
+    document.getElementById("memberAction").innerHTML = '<i class="fa-solid fa-user"></i> View profile';
+    document.getElementById("memberAction").onclick = () => navTo("profile");
+    document.getElementById("homeStats").innerHTML =
+        '<div class="stat-card"><strong>1,000</strong><span>Tracks unlocked</span></div>' +
+        '<div class="stat-card"><strong>' + artistCatalog.length + '+</strong><span>Artists</span></div>' +
+        '<div class="stat-card"><strong>6</strong><span>Shorts previews</span></div>' +
+        '<div class="stat-card"><strong><i class="fa-solid fa-shield-halved"></i></strong><span>Member account</span></div>';
+    document.getElementById("sidebarUsername").nextElementSibling.textContent = "Signed in member";
+    navTo("home");
+
+    // Load database-backed extras in the background so authentication can finish immediately.
+    void (async () => {
+        try {
+            await loadUserData(currentUser);
+            if(currentUser?.id !== activeUserId) return;
+            const p = getProfileData();
+            const username = p.displayName || quickName;
+            document.getElementById("sidebarUsername").textContent = username;
+            document.getElementById("profileName").textContent = username;
+            document.getElementById("avatar").innerHTML =
+                p.avatar && p.avatar.startsWith("data:image/")
+                    ? '<img src="' + p.avatar + '" alt="Profile photo" style="width:32px;height:32px;border-radius:50%;object-fit:cover">'
+                    : escapeHTML((p.avatar || username.charAt(0)).toUpperCase());
+            document.getElementById("memberHeadline").textContent = "Welcome back, " + username + " — the stage is yours.";
+            document.getElementById("memberCopy").textContent = "Your profile, settings and community activity are connected to your account.";
+            refreshMemberVisualState();
+            updateProfileUI();
+            await loadSettingsPlus();
+        } catch(error) {
+            console.error("VybezApp account data load:", error);
+            showToast("You're signed in. Some profile data could not load yet.");
+        } finally {
+            if(appLoadingUserId === activeUserId) appLoadingUserId = null;
+        }
+    })();
 }
 function applyGuestMode(){
     document.getElementById("accountChip").style.display="none";document.getElementById("headerAuthBtn").style.display="inline-flex";
@@ -4191,17 +4241,48 @@ function syncAccountChip(){
    SUPABASE APP INITIALIZATION
 ========================================================= */
 async function initSupabaseApp(){
-  document.body.classList.add("dark");loginScreen.style.display="flex";
-  if(!SUPABASE_CONFIGURED){setAuthMessage("Connect Supabase: replace the Project URL and Publishable Key in this file.");return;}
-  try{
-    const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
-    if(session?.user){currentUser=session.user;await showApp(currentUser);}
-    else{loginScreen.style.display="flex";switchAuth("login");}
-    supabase.auth.onAuthStateChange((_event,session)=>{
-      if(session?.user){currentUser=session.user;Promise.resolve().then(()=>showApp(currentUser)).catch(err=>{console.error(err);loginScreen.style.display="flex";setAuthMessage(err.message||"Could not load your account.");});}
-      else if(_event==="SIGNED_OUT"){currentUser=null;currentProfile=null;currentSettings=null;currentPosts=[];loginScreen.style.display="flex";switchAuth("login");}
-    });
-  }catch(error){console.error(error);loginScreen.style.display="flex";setAuthMessage(error.message||"Could not connect to Supabase.");}
+  document.body.classList.add("dark");
+  loginScreen.style.display = "flex";
+  if(!SUPABASE_CONFIGURED || !supabase){
+    setAuthMessage("Supabase could not load. Check your internet connection and project settings, then refresh.");
+    return;
+  }
+  // Register the listener first so a quick sign-in event is never missed.
+  supabase.auth.onAuthStateChange((event, session) => {
+    if(session?.user && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED")){
+      currentUser = session.user;
+      Promise.resolve().then(() => showApp(session.user)).catch(error => {
+        console.error("VybezApp session load:", error);
+        showToast("Signed in, but some account details could not load.");
+      });
+    } else if(event === "SIGNED_OUT"){
+      currentUser = null;
+      currentProfile = null;
+      currentSettings = null;
+      currentPosts = [];
+      appLoadingUserId = null;
+      loginScreen.style.display = "flex";
+      switchAuth("login");
+      applyGuestMode();
+    }
+  });
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if(error) throw error;
+    if(data?.session?.user){
+      currentUser = data.session.user;
+      showApp(data.session.user);
+    } else {
+      loginScreen.style.display = "flex";
+      switchAuth("login");
+    }
+  } catch(error) {
+    console.error("VybezApp session check:", error);
+    loginScreen.style.display = "flex";
+    setAuthMessage(error?.name === "TimeoutError" || error?.name === "AbortError"
+      ? "Connection timed out. Check your internet and try again."
+      : (error.message || "Could not connect to Supabase."));
+  }
 }
 initSupabaseApp();
 </script>
