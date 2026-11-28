@@ -25,8 +25,26 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nkloAIqf2soiOd1LQ05n3A_p1dpBsGJ
 const SUPABASE_CONFIGURED = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL)
     && !!SUPABASE_PUBLISHABLE_KEY
     && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE");
-const supabase = SUPABASE_CONFIGURED
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+const supabase = (SUPABASE_CONFIGURED && window.supabase)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        global: {
+            fetch: async (input, init = {}) => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 20000);
+                let signal = controller.signal;
+                if (init.signal && typeof AbortSignal.any === "function") {
+                    signal = AbortSignal.any([init.signal, controller.signal]);
+                } else if (init.signal) {
+                    signal = init.signal;
+                }
+                try {
+                    return await fetch(input, { ...init, signal });
+                } finally {
+                    clearTimeout(timeoutId);
+                }
+            }
+        }
+    })
     : null;
 let currentUser = null;
 let currentPosts = [];
@@ -3068,7 +3086,7 @@ function updatePasswordMeter(){
 
 async function beginSignup(){
     if(authBusy.signup)return;
-    if(!supabase)return setAuthMessage("Supabase is not connected. Check the Project URL and Publishable Key.");
+    if(!supabase)return setAuthMessage("Supabase did not load. Check your internet connection and make sure the Supabase library is not blocked.");
     const name=document.getElementById("signupName").value.trim();
     const email=document.getElementById("signupEmail").value.trim().toLowerCase();
     const pass=document.getElementById("signupPassword").value;
@@ -3095,7 +3113,10 @@ async function beginSignup(){
     }catch(error){
         pendingSignup=null;
         console.error("VybezApp signup error:",error);
-        setAuthMessage(error?.message||"Could not create your account. Check your internet connection and try again.");
+        const message = error?.name === "AbortError"
+            ? "Signup timed out after 20 seconds. Check your internet connection, then try signing in before creating the account again."
+            : (error?.message || "Could not create your account. Check your internet connection and try again.");
+        setAuthMessage(message);
     }finally{
         authBusy.signup=false;
         setAuthButtonLoading("createAccountBtn",false);
