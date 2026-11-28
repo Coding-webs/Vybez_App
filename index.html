@@ -3090,6 +3090,18 @@ function updatePasswordMeter(){
     m.style.background=score<50?"#ef4444":score<80?"#f59e0b":"#22c55e";
 }
 
+function withAuthTimeout(promise, milliseconds, operation){
+    let timeoutId;
+    const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+            const error = new Error(operation + " did not respond within " + Math.round(milliseconds/1000) + " seconds. Check your Supabase project, internet connection, and browser console.");
+            error.name = "TimeoutError";
+            reject(error);
+        }, milliseconds);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+}
+
 async function beginSignup(){
     if(authBusy.signup)return;
     if(!supabase)return setAuthMessage("Supabase did not load. Check your internet connection and make sure the Supabase library is not blocked.");
@@ -3107,7 +3119,7 @@ async function beginSignup(){
     setAuthButtonLoading("createAccountBtn",true,"Creating account...");
     setAuthMessage("Connecting securely to VybezApp...");
     try{
-        const {error}=await supabase.auth.signUp({email,password:pass,options:{data:{display_name:name,username}}});
+        const {error}=await withAuthTimeout(supabase.auth.signUp({email,password:pass,options:{data:{display_name:name,username}}}),15000,"Account creation");
         if(error)throw error;
         document.getElementById("signupStep").classList.remove("active");
         document.getElementById("verifyStep").classList.add("active");
@@ -3119,8 +3131,8 @@ async function beginSignup(){
     }catch(error){
         pendingSignup=null;
         console.error("VybezApp signup error:",error);
-        const message = error?.name === "AbortError"
-            ? "Signup timed out after 20 seconds. Check your internet connection, then try signing in before creating the account again."
+        const message = (error?.name === "AbortError" || error?.name === "TimeoutError")
+            ? (error.message || "Account creation timed out. Check your internet connection and Supabase settings.")
             : (error?.message || "Could not create your account. Check your internet connection and try again.");
         setAuthMessage(message);
     }finally{
@@ -3240,7 +3252,7 @@ async function verifySignup(){
     setAuthButtonLoading("verifySignupBtn",true,"Verifying...");
     setAuthMessage("Checking your verification code...");
     try{
-        const {data,error}=await supabase.auth.verifyOtp({email:pendingSignup.email,token:code,type:"signup"});
+        const {data,error}=await withAuthTimeout(supabase.auth.verifyOtp({email:pendingSignup.email,token:code,type:"signup"}),15000,"Email verification");
         if(error)throw error;
         currentUser=data.user;
         await ensureProfile(currentUser,pendingSignup);
@@ -3271,7 +3283,7 @@ loginForm.addEventListener("submit",async e=>{
     setAuthButtonLoading("signInBtn",true,"Signing in...");
     setAuthMessage("Signing in securely...");
     try{
-        const {data,error}=await supabase.auth.signInWithPassword({email,password});
+        const {data,error}=await withAuthTimeout(supabase.auth.signInWithPassword({email,password}),15000,"Sign in");
         if(error)throw error;
         currentUser=data.user;
         await showApp(currentUser);
