@@ -1541,6 +1541,118 @@ body.member-mode .profile-shell {
     pointer-events: none;
 }
 
+
+/* Full-screen, attention-friendly authentication loading animation */
+#vybezAuthLoader {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(5, 7, 15, .82);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity .22s ease;
+}
+#vybezAuthLoader.visible { display: flex; opacity: 1; }
+#vybezAuthLoader .loader-card {
+    width: min(360px, 100%);
+    padding: 30px 26px 25px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(29,31,48,.98), rgba(12,14,25,.98));
+    box-shadow: 0 24px 90px rgba(0,0,0,.55), 0 0 45px rgba(145,75,255,.14);
+    animation: vybezLoaderEnter .35s cubic-bezier(.2,.8,.2,1) both;
+}
+#vybezAuthLoader .loader-orbit {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 19px;
+    border: 3px solid rgba(255,255,255,.10);
+    border-top-color: #a78bfa;
+    border-right-color: #ec4899;
+    border-radius: 50%;
+    animation: vybezOrbit .9s linear infinite;
+}
+#vybezAuthLoader .loader-orbit::before,
+#vybezAuthLoader .loader-orbit::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+}
+#vybezAuthLoader .loader-orbit::before {
+    inset: 9px;
+    border: 3px solid rgba(255,255,255,.08);
+    border-bottom-color: #38bdf8;
+    animation: vybezOrbit 1.35s linear infinite reverse;
+}
+#vybezAuthLoader .loader-orbit::after {
+    width: 9px;
+    height: 9px;
+    top: -4px;
+    left: 13px;
+    background: #fff;
+    box-shadow: 0 0 15px #c4b5fd;
+}
+#vybezAuthLoader .loader-title {
+    margin: 0;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: .2px;
+}
+#vybezAuthLoader .loader-subtitle {
+    margin: 9px 0 18px;
+    color: rgba(255,255,255,.68);
+    font-size: 13px;
+    line-height: 1.5;
+}
+#vybezAuthLoader .loader-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    height: 12px;
+    margin-bottom: 18px;
+}
+#vybezAuthLoader .loader-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c4b5fd;
+    animation: vybezDotBounce .85s ease-in-out infinite;
+}
+#vybezAuthLoader .loader-dots span:nth-child(2) { animation-delay: .14s; background: #e879f9; }
+#vybezAuthLoader .loader-dots span:nth-child(3) { animation-delay: .28s; background: #38bdf8; }
+#vybezAuthLoader .loader-track {
+    overflow: hidden;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.10);
+}
+#vybezAuthLoader .loader-track span {
+    display: block;
+    width: 42%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899, #38bdf8);
+    animation: vybezProgress 1.45s ease-in-out infinite;
+}
+@keyframes vybezOrbit { to { transform: rotate(360deg); } }
+@keyframes vybezDotBounce { 0%,60%,100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-6px); opacity: 1; } }
+@keyframes vybezProgress { 0% { transform: translateX(-110%); } 100% { transform: translateX(250%); } }
+@keyframes vybezLoaderEnter { from { transform: translateY(10px) scale(.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    #vybezAuthLoader *, #vybezAuthLoader *::before, #vybezAuthLoader *::after {
+        animation-duration: 2.5s !important;
+    }
+}
+
 </style>
 <style id="vybez-final-layout-fixes">
 body.dark #profile .profile-panel,
@@ -2894,19 +3006,49 @@ function setAuthMessage(msg,ok=false){
 }
 function setAuthButtonLoading(id,loading,label){
     const btn=document.getElementById(id);
-    if(!btn)return;
-    if(loading){
-        if(!btn.dataset.originalHtml)btn.dataset.originalHtml=btn.innerHTML;
-        btn.disabled=true;
-        btn.setAttribute("aria-busy","true");
-        btn.innerHTML='<span class="auth-loading-spinner" aria-hidden="true"></span>'+label;
-    }else{
-        btn.disabled=false;
-        btn.removeAttribute("aria-busy");
-        if(btn.dataset.originalHtml){
-            btn.innerHTML=btn.dataset.originalHtml;
-            delete btn.dataset.originalHtml;
+    if(btn){
+        if(loading){
+            if(!btn.dataset.originalHtml)btn.dataset.originalHtml=btn.innerHTML;
+            btn.disabled=true;
+            btn.setAttribute("aria-busy","true");
+            btn.innerHTML='<span class="auth-loading-spinner" aria-hidden="true"></span>'+label;
+        }else{
+            btn.disabled=false;
+            btn.removeAttribute("aria-busy");
+            if(btn.dataset.originalHtml){
+                btn.innerHTML=btn.dataset.originalHtml;
+                delete btn.dataset.originalHtml;
+            }
         }
+    }
+    let overlay=document.getElementById("vybezAuthLoader");
+    if(!overlay){
+        overlay=document.createElement("div");
+        overlay.id="vybezAuthLoader";
+        overlay.setAttribute("role","status");
+        overlay.setAttribute("aria-live","polite");
+        overlay.innerHTML='<div class="loader-card"><div class="loader-orbit" aria-hidden="true"></div><p class="loader-title">Just a moment</p><p class="loader-subtitle">Connecting securely to VybezApp…</p><div class="loader-dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="loader-track" aria-hidden="true"><span></span></div></div>';
+        document.body.appendChild(overlay);
+    }
+    if(loading){
+        const title=overlay.querySelector(".loader-title");
+        const subtitle=overlay.querySelector(".loader-subtitle");
+        const messages={
+            "Creating account...":["Creating your account","Please wait while we securely connect to VybezApp."],
+            "Signing in...":["Signing you in","Checking your account details securely."],
+            "Verifying...":["Verifying your email","Confirming your code with VybezApp."],
+            "Sending code...":["Sending your code","Your verification email is on its way."]
+        };
+        const copy=messages[label]||["Just a moment","Please wait while VybezApp completes this step."];
+        title.textContent=copy[0];
+        subtitle.textContent=copy[1];
+        overlay.style.display="flex";
+        requestAnimationFrame(()=>overlay.classList.add("visible"));
+        document.body.style.overflow="hidden";
+    }else{
+        overlay.classList.remove("visible");
+        document.body.style.overflow="";
+        setTimeout(()=>{if(!overlay.classList.contains("visible"))overlay.style.display="none";},240);
     }
 }
 function switchAuth(mode){
