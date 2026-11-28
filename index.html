@@ -1521,6 +1521,26 @@ body.member-mode .profile-shell {
 .settings-note{font-size:12px;opacity:.58;margin-top:8px}
 @media(max-width:650px){.settings-row{align-items:flex-start}.settings-row>div:first-child{min-width:0}.settings-row{flex-wrap:wrap}.settings-row .settings-control{margin-left:auto}}
 
+
+/* Authentication loading states */
+.auth-loading-spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-right: 9px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -3px;
+    animation: vybezSpin .7s linear infinite;
+}
+@keyframes vybezSpin { to { transform: rotate(360deg); } }
+.primary-btn:disabled, .auth-link:disabled {
+    opacity: .72;
+    cursor: wait;
+    pointer-events: none;
+}
+
 </style>
 <style id="vybez-final-layout-fixes">
 body.dark #profile .profile-panel,
@@ -1574,14 +1594,14 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
 <div id="loginStep" class="auth-step active">
 <div class="input-group"><label for="username">Email</label><div class="input-wrapper"><i class="fa-solid fa-user"></i><input id="username" type="text" placeholder="you@example.com" autocomplete="username" required></div></div>
 <div class="input-group"><label for="password">Password</label><div class="input-wrapper"><i class="fa-solid fa-lock"></i><input id="password" type="password" placeholder="Your password" autocomplete="current-password" required></div></div>
-<button class="primary-btn login-btn" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+<button id="signInBtn" class="primary-btn login-btn" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
 <button class="auth-link" type="button" onclick="showGuestMode()"><i class="fa-solid fa-eye"></i> Continue as guest</button>
 </div>
 <div id="signupStep" class="auth-step">
 <div class="input-group"><label for="signupName">Display name</label><div class="input-wrapper"><i class="fa-solid fa-id-card"></i><input id="signupName" type="text" placeholder="Your stage name" autocomplete="name"></div></div>
 <div class="input-group"><label for="signupEmail">Email</label><div class="input-wrapper"><i class="fa-solid fa-envelope"></i><input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email"></div></div>
 <div class="input-group"><label for="signupPassword">Password</label><div class="input-wrapper"><i class="fa-solid fa-lock"></i><input id="signupPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password" oninput="updatePasswordMeter()"></div><div class="password-meter"><span id="passwordMeter"></span></div></div>
-<button class="primary-btn login-btn" type="button" onclick="beginSignup()"><i class="fa-solid fa-paper-plane"></i> Create account</button>
+<button id="createAccountBtn" class="primary-btn login-btn" type="button" onclick="beginSignup()"><i class="fa-solid fa-paper-plane"></i> Create account</button>
 </div>
 <div id="verifyStep" class="auth-step">
     <div class="auth-badge">
@@ -1604,7 +1624,7 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
 
     <div id="verificationTimer" class="verification-timer"></div>
 
-    <button class="primary-btn login-btn" type="button" onclick="verifySignup()">
+    <button id="verifySignupBtn" class="primary-btn login-btn" type="button" onclick="verifySignup()">
         <i class="fa-solid fa-circle-check"></i> Verify & enter VybezApp
     </button>
 
@@ -2865,69 +2885,234 @@ function playTrailer(title) {
 ========================================================= */
 const loginScreen=document.getElementById("loginScreen"),loginForm=document.getElementById("loginForm"),loginMessage=document.getElementById("loginMessage");
 let pendingSignup=null;
-function setAuthMessage(msg,ok=false){if(!loginMessage)return;loginMessage.style.color=ok?"#4ade80":"#f87171";loginMessage.textContent=msg;}
-function switchAuth(mode){document.getElementById("loginTab").classList.toggle("active",mode==="login");document.getElementById("signupTab").classList.toggle("active",mode==="signup");document.getElementById("loginStep").classList.toggle("active",mode==="login");document.getElementById("signupStep").classList.toggle("active",mode==="signup");document.getElementById("verifyStep").classList.remove("active");setAuthMessage("");}
-function updatePasswordMeter(){const p=document.getElementById("signupPassword").value,m=document.getElementById("passwordMeter");const s=Math.min(100,(p.length>=8?45:p.length*5)+(/[A-Z]/.test(p)?15:0)+(/[0-9]/.test(p)?20:0)+(/[^A-Za-z0-9]/.test(p)?20:0));m.style.width=s+"%";m.style.background=s<50?"#ef4444":s<80?"#f59e0b":"#22c55e";}
+let authBusy={signup:false,login:false,verify:false,resend:false};
+
+function setAuthMessage(msg,ok=false){
+    if(!loginMessage)return;
+    loginMessage.style.color=ok?"#4ade80":"#f87171";
+    loginMessage.textContent=msg;
+}
+function setAuthButtonLoading(id,loading,label){
+    const btn=document.getElementById(id);
+    if(!btn)return;
+    if(loading){
+        if(!btn.dataset.originalHtml)btn.dataset.originalHtml=btn.innerHTML;
+        btn.disabled=true;
+        btn.setAttribute("aria-busy","true");
+        btn.innerHTML='<span class="auth-loading-spinner" aria-hidden="true"></span>'+label;
+    }else{
+        btn.disabled=false;
+        btn.removeAttribute("aria-busy");
+        if(btn.dataset.originalHtml){
+            btn.innerHTML=btn.dataset.originalHtml;
+            delete btn.dataset.originalHtml;
+        }
+    }
+}
+function switchAuth(mode){
+    document.getElementById("loginTab").classList.toggle("active",mode==="login");
+    document.getElementById("signupTab").classList.toggle("active",mode==="signup");
+    document.getElementById("loginStep").classList.toggle("active",mode==="login");
+    document.getElementById("signupStep").classList.toggle("active",mode==="signup");
+    document.getElementById("verifyStep").classList.remove("active");
+    setAuthMessage("");
+}
+function updatePasswordMeter(){
+    const p=document.getElementById("signupPassword").value,m=document.getElementById("passwordMeter");
+    const score=Math.min(100,(p.length>=8?45:p.length*5)+(/[A-Z]/.test(p)?15:0)+(/[0-9]/.test(p)?20:0)+(/[^A-Za-z0-9]/.test(p)?20:0));
+    m.style.width=score+"%";
+    m.style.background=score<50?"#ef4444":score<80?"#f59e0b":"#22c55e";
+}
 
 async function beginSignup(){
-    if(!supabase)return setAuthMessage("Connect your Supabase Project URL and Publishable Key first.");
+    if(authBusy.signup)return;
+    if(!supabase)return setAuthMessage("Supabase is not connected. Check the Project URL and Publishable Key.");
     const name=document.getElementById("signupName").value.trim();
     const email=document.getElementById("signupEmail").value.trim().toLowerCase();
     const pass=document.getElementById("signupPassword").value;
     if(name.length<2)return setAuthMessage("Choose a display name with at least 2 characters.");
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if(!emailPattern.test(email))return setAuthMessage("Enter a valid email address.");
     if(pass.length<8)return setAuthMessage("Password must contain at least 8 characters.");
+
     const username=(name.toLowerCase().replace(/[^a-z0-9_]+/g,"_").replace(/^_+|_+$/g,"").slice(0,20)||"member")+"_"+Math.random().toString(36).slice(2,6);
     pendingSignup={name,email,pass,username};
-    const {error}=await supabase.auth.signUp({email,password:pass,options:{data:{display_name:name,username}}});
-    if(error){pendingSignup=null;return setAuthMessage(error.message);}
-    document.getElementById("signupStep").classList.remove("active");
-    document.getElementById("verifyStep").classList.add("active");
-    clearVerificationBoxes();setupVerificationBoxes();focusVerificationBox();
-    setAuthMessage("A verification code has been requested. Check your email.",true);
-    startVerificationTimer(10*60);
+    authBusy.signup=true;
+    setAuthButtonLoading("createAccountBtn",true,"Creating account...");
+    setAuthMessage("Connecting securely to VybezApp...");
+    try{
+        const {error}=await supabase.auth.signUp({email,password:pass,options:{data:{display_name:name,username}}});
+        if(error)throw error;
+        document.getElementById("signupStep").classList.remove("active");
+        document.getElementById("verifyStep").classList.add("active");
+        clearVerificationBoxes();
+        setupVerificationBoxes();
+        focusVerificationBox();
+        setAuthMessage("Account created. Check your email for the 6-digit verification code.",true);
+        startVerificationTimer(10*60);
+    }catch(error){
+        pendingSignup=null;
+        console.error("VybezApp signup error:",error);
+        setAuthMessage(error?.message||"Could not create your account. Check your internet connection and try again.");
+    }finally{
+        authBusy.signup=false;
+        setAuthButtonLoading("createAccountBtn",false);
+    }
 }
+
 async function resendCode(){
-    if(!supabase)return setAuthMessage("Connect Supabase before signing up.");
+    if(authBusy.resend)return;
+    if(!supabase)return setAuthMessage("Supabase is not connected.");
     if(!pendingSignup)return setAuthMessage("Start signup first so we can send a verification code.");
     if(window.verificationResendLocked)return;
-    const {error}=await supabase.auth.resend({type:"signup",email:pendingSignup.email});
-    if(error)return setAuthMessage(error.message);
-    window.verificationResendLocked=true;clearVerificationBoxes();focusVerificationBox();
-    setAuthMessage("A new verification email was sent.",true);
-    const btn=document.getElementById("resendCodeBtn");
-    if(btn){btn.disabled=true;let seconds=60;btn.innerHTML='<i class="fa-solid fa-clock"></i> Resend in '+seconds+'s';clearInterval(window.resendCountdown);window.resendCountdown=setInterval(()=>{seconds--;if(seconds<=0){clearInterval(window.resendCountdown);window.verificationResendLocked=false;btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-rotate"></i> Resend code';}else btn.innerHTML='<i class="fa-solid fa-clock"></i> Resend in '+seconds+'s';},1000);}
-    startVerificationTimer(10*60);
+    authBusy.resend=true;
+    setAuthButtonLoading("resendCodeBtn",true,"Sending code...");
+    try{
+        const {error}=await supabase.auth.resend({type:"signup",email:pendingSignup.email});
+        if(error)throw error;
+        window.verificationResendLocked=true;
+        clearVerificationBoxes();
+        focusVerificationBox();
+        setAuthMessage("A new verification email was sent.",true);
+        const btn=document.getElementById("resendCodeBtn");
+        if(btn){
+            btn.disabled=true;
+            let seconds=60;
+            btn.innerHTML='<i class="fa-solid fa-clock"></i> Resend in '+seconds+'s';
+            clearInterval(window.resendCountdown);
+            window.resendCountdown=setInterval(()=>{
+                seconds--;
+                if(seconds<=0){
+                    clearInterval(window.resendCountdown);
+                    window.verificationResendLocked=false;
+                    btn.disabled=false;
+                    btn.innerHTML='<i class="fa-solid fa-rotate"></i> Resend code';
+                }else btn.innerHTML='<i class="fa-solid fa-clock"></i> Resend in '+seconds+'s';
+            },1000);
+        }
+        startVerificationTimer(10*60);
+    }catch(error){
+        console.error("VybezApp resend error:",error);
+        setAuthMessage(error?.message||"Could not resend the code. Check your connection and try again.");
+    }finally{
+        authBusy.resend=false;
+        if(!window.verificationResendLocked)setAuthButtonLoading("resendCodeBtn",false);
+    }
 }
-function clearVerificationTimer(){if(window.verificationTimer){clearInterval(window.verificationTimer);window.verificationTimer=null;}const timer=document.getElementById("verificationTimer");if(timer)timer.textContent="";}
-function startVerificationTimer(seconds){clearVerificationTimer();const timer=document.getElementById("verificationTimer");let remaining=Number(seconds)||600;const render=()=>{const mins=Math.floor(remaining/60),secs=String(remaining%60).padStart(2,"0");if(timer)timer.textContent="Code expires in "+mins+":"+secs;if(remaining<=0){clearVerificationTimer();if(timer)timer.textContent="Code expired. Request a new code.";return;}remaining--;};render();window.verificationTimer=setInterval(render,1000);}
-function setupVerificationBoxes(){const boxes=Array.from(document.querySelectorAll(".verification-digit"));if(!boxes.length||window.verificationBoxesReady)return;window.verificationBoxesReady=true;const sync=()=>boxes.forEach(box=>{box.value=box.value.replace(/\D/g,"").slice(0,1);box.classList.toggle("filled",!!box.value);box.classList.remove("invalid")});boxes.forEach((box,index)=>{box.addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,1);sync();if(event.target.value&&index<boxes.length-1)boxes[index+1].focus()});box.addEventListener("keydown",event=>{if(event.key==="Backspace"&&!box.value&&index>0){boxes[index-1].value="";boxes[index-1].focus();sync()}else if(event.key==="ArrowLeft"&&index>0){event.preventDefault();boxes[index-1].focus()}else if(event.key==="ArrowRight"&&index<boxes.length-1){event.preventDefault();boxes[index+1].focus()}else if(event.key==="Enter"){event.preventDefault();verifySignup()}});box.addEventListener("paste",event=>{event.preventDefault();const pasted=(event.clipboardData?.getData("text")||"").replace(/\D/g,"").slice(0,6);pasted.split("").forEach((digit,offset)=>{if(boxes[index+offset])boxes[index+offset].value=digit});sync();boxes[Math.min(index+pasted.length,boxes.length-1)].focus()})})}
-function getVerificationCode(){return Array.from(document.querySelectorAll(".verification-digit")).map(box=>box.value.replace(/\D/g,"").slice(0,1)).join("")}
-function clearVerificationBoxes(){document.querySelectorAll(".verification-digit").forEach(box=>{box.value="";box.classList.remove("filled","invalid")})}
-function focusVerificationBox(){const first=document.querySelector(".verification-digit");if(first)setTimeout(()=>first.focus(),80)}
+function clearVerificationTimer(){
+    if(window.verificationTimer){clearInterval(window.verificationTimer);window.verificationTimer=null;}
+    const timer=document.getElementById("verificationTimer");
+    if(timer)timer.textContent="";
+}
+function startVerificationTimer(seconds){
+    clearVerificationTimer();
+    const timer=document.getElementById("verificationTimer");
+    let remaining=Number(seconds)||600;
+    const render=()=>{
+        const mins=Math.floor(remaining/60),secs=String(remaining%60).padStart(2,"0");
+        if(timer)timer.textContent="Code expires in "+mins+":"+secs;
+        if(remaining<=0){clearVerificationTimer();if(timer)timer.textContent="Code expired. Request a new code.";return;}
+        remaining--;
+    };
+    render();
+    window.verificationTimer=setInterval(render,1000);
+}
+function setupVerificationBoxes(){
+    const boxes=Array.from(document.querySelectorAll(".verification-digit"));
+    if(!boxes.length||window.verificationBoxesReady)return;
+    window.verificationBoxesReady=true;
+    const sync=()=>boxes.forEach(box=>{
+        box.value=box.value.replace(/\D/g,"").slice(0,1);
+        box.classList.toggle("filled",!!box.value);
+        box.classList.remove("invalid");
+    });
+    boxes.forEach((box,index)=>{
+        box.addEventListener("input",event=>{
+            event.target.value=event.target.value.replace(/\D/g,"").slice(0,1);
+            sync();
+            if(event.target.value&&index<boxes.length-1)boxes[index+1].focus();
+        });
+        box.addEventListener("keydown",event=>{
+            if(event.key==="Backspace"&&!box.value&&index>0){boxes[index-1].value="";boxes[index-1].focus();sync();}
+            else if(event.key==="ArrowLeft"&&index>0){event.preventDefault();boxes[index-1].focus();}
+            else if(event.key==="ArrowRight"&&index<boxes.length-1){event.preventDefault();boxes[index+1].focus();}
+            else if(event.key==="Enter"){event.preventDefault();verifySignup();}
+        });
+        box.addEventListener("paste",event=>{
+            event.preventDefault();
+            const pasted=(event.clipboardData?.getData("text")||"").replace(/\D/g,"").slice(0,6);
+            pasted.split("").forEach((digit,offset)=>{if(boxes[index+offset])boxes[index+offset].value=digit;});
+            sync();
+            boxes[Math.min(index+pasted.length,boxes.length-1)].focus();
+        });
+    });
+}
+function getVerificationCode(){
+    return Array.from(document.querySelectorAll(".verification-digit")).map(box=>box.value.replace(/\D/g,"").slice(0,1)).join("");
+}
+function clearVerificationBoxes(){
+    document.querySelectorAll(".verification-digit").forEach(box=>{box.value="";box.classList.remove("filled","invalid");});
+}
+function focusVerificationBox(){
+    const first=document.querySelector(".verification-digit");
+    if(first)setTimeout(()=>first.focus(),80);
+}
 
 async function verifySignup(){
-    if(!supabase)return setAuthMessage("Connect Supabase first.");
+    if(authBusy.verify)return;
+    if(!supabase)return setAuthMessage("Supabase is not connected.");
     const code=getVerificationCode();
-    if(code.length!==6){document.querySelectorAll(".verification-digit").forEach(box=>box.classList.add("invalid"));return setAuthMessage("Please enter all 6 digits.");}
+    if(code.length!==6){
+        document.querySelectorAll(".verification-digit").forEach(box=>box.classList.add("invalid"));
+        return setAuthMessage("Please enter all 6 digits.");
+    }
     if(!pendingSignup)return setAuthMessage("Your signup session expired. Please start again.");
-    const {data,error}=await supabase.auth.verifyOtp({email:pendingSignup.email,token:code,type:"signup"});
-    if(error){document.querySelectorAll(".verification-digit").forEach(box=>box.classList.add("invalid"));return setAuthMessage(error.message);}
-    currentUser=data.user;await ensureProfile(currentUser,pendingSignup);
-    pendingSignup=null;clearVerificationTimer();clearInterval(window.resendCountdown);
-    setAuthMessage("Verification successful! Welcome to VybezApp.",true);
-    await showApp(currentUser);
+    authBusy.verify=true;
+    setAuthButtonLoading("verifySignupBtn",true,"Verifying...");
+    setAuthMessage("Checking your verification code...");
+    try{
+        const {data,error}=await supabase.auth.verifyOtp({email:pendingSignup.email,token:code,type:"signup"});
+        if(error)throw error;
+        currentUser=data.user;
+        await ensureProfile(currentUser,pendingSignup);
+        pendingSignup=null;
+        clearVerificationTimer();
+        clearInterval(window.resendCountdown);
+        setAuthMessage("Verification successful! Welcome to VybezApp.",true);
+        await showApp(currentUser);
+    }catch(error){
+        console.error("VybezApp verification error:",error);
+        document.querySelectorAll(".verification-digit").forEach(box=>box.classList.add("invalid"));
+        setAuthMessage(error?.message||"Verification failed. Check the code and try again.");
+    }finally{
+        authBusy.verify=false;
+        setAuthButtonLoading("verifySignupBtn",false);
+    }
 }
+
 loginForm.addEventListener("submit",async e=>{
     e.preventDefault();
-    if(!supabase)return setAuthMessage("Supabase is not connected. Add your Project URL and Publishable Key in this file.");
-    const email=document.getElementById("username").value.trim().toLowerCase(),p=document.getElementById("password").value;
-    if(!email||!p)return setAuthMessage("Enter your email and password.");
+    if(authBusy.login)return;
+    if(!supabase)return setAuthMessage("Supabase is not connected. Check the Project URL and Publishable Key.");
+    const email=document.getElementById("username").value.trim().toLowerCase();
+    const password=document.getElementById("password").value;
+    if(!email||!password)return setAuthMessage("Enter your email and password.");
     if(!email.includes("@"))return setAuthMessage("Login uses your email address.");
-    const {data,error}=await supabase.auth.signInWithPassword({email,password:p});
-    if(error)return setAuthMessage(error.message);
-    currentUser=data.user;await showApp(currentUser);
+    authBusy.login=true;
+    setAuthButtonLoading("signInBtn",true,"Signing in...");
+    setAuthMessage("Signing in securely...");
+    try{
+        const {data,error}=await supabase.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        currentUser=data.user;
+        await showApp(currentUser);
+    }catch(error){
+        console.error("VybezApp login error:",error);
+        setAuthMessage(error?.message||"Sign in failed. Check your internet connection and try again.");
+    }finally{
+        authBusy.login=false;
+        setAuthButtonLoading("signInBtn",false);
+    }
 });
 function createAccount(){switchAuth("signup");document.getElementById("signupName").focus();}
 function showGuestMode(){currentUser=null;currentProfile=null;currentSettings=null;currentPosts=[];loginScreen.style.display="none";document.body.classList.add("dark");applyGuestMode();}
