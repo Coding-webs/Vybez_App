@@ -13,7 +13,7 @@
 >
 
 <!-- Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabaseClient/supabaseClient-js@2"></script>
 <script>
 /* =========================================================
    SUPABASE CONNECTION
@@ -25,7 +25,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nkloAIqf2soiOd1LQ05n3A_p1dpBsGJ
 const SUPABASE_CONFIGURED = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL)
     && !!SUPABASE_PUBLISHABLE_KEY
     && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE");
-const supabase = (SUPABASE_CONFIGURED && window.supabase)
+const supabaseClient = (SUPABASE_CONFIGURED && window.supabase)
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         global: {
             fetch: async (input, init = {}) => {
@@ -3104,7 +3104,7 @@ function withAuthTimeout(promise, milliseconds, operation){
 
 async function beginSignup(){
     if(authBusy.signup)return;
-    if(!supabase)return setAuthMessage("Supabase did not load. Check your internet connection and make sure the Supabase library is not blocked.");
+    if(!supabaseClient)return setAuthMessage("Supabase did not load. Check your internet connection and make sure the Supabase library is not blocked.");
     const name=document.getElementById("signupName").value.trim();
     const email=document.getElementById("signupEmail").value.trim().toLowerCase();
     const pass=document.getElementById("signupPassword").value;
@@ -3119,7 +3119,7 @@ async function beginSignup(){
     setAuthButtonLoading("createAccountBtn",true,"Creating account...");
     setAuthMessage("Connecting securely to VybezApp...");
     try{
-        const {error}=await withAuthTimeout(supabase.auth.signUp({email,password:pass,options:{data:{display_name:name,username}}}),15000,"Account creation");
+        const {error}=await withAuthTimeout(supabaseClient.auth.signUp({email,password:pass,options:{data:{display_name:name,username}}}),15000,"Account creation");
         if(error)throw error;
         document.getElementById("signupStep").classList.remove("active");
         document.getElementById("verifyStep").classList.add("active");
@@ -3143,13 +3143,13 @@ async function beginSignup(){
 
 async function resendCode(){
     if(authBusy.resend)return;
-    if(!supabase)return setAuthMessage("Supabase is not connected.");
+    if(!supabaseClient)return setAuthMessage("Supabase is not connected.");
     if(!pendingSignup)return setAuthMessage("Start signup first so we can send a verification code.");
     if(window.verificationResendLocked)return;
     authBusy.resend=true;
     setAuthButtonLoading("resendCodeBtn",true,"Sending code...");
     try{
-        const {error}=await supabase.auth.resend({type:"signup",email:pendingSignup.email});
+        const {error}=await supabaseClient.auth.resend({type:"signup",email:pendingSignup.email});
         if(error)throw error;
         window.verificationResendLocked=true;
         clearVerificationBoxes();
@@ -3241,7 +3241,7 @@ function focusVerificationBox(){
 
 async function verifySignup(){
     if(authBusy.verify)return;
-    if(!supabase)return setAuthMessage("Supabase is not connected.");
+    if(!supabaseClient)return setAuthMessage("Supabase is not connected.");
     const code=getVerificationCode();
     if(code.length!==6){
         document.querySelectorAll(".verification-digit").forEach(box=>box.classList.add("invalid"));
@@ -3252,7 +3252,7 @@ async function verifySignup(){
     setAuthButtonLoading("verifySignupBtn",true,"Verifying...");
     setAuthMessage("Checking your verification code...");
     try{
-        const {data,error}=await withAuthTimeout(supabase.auth.verifyOtp({email:pendingSignup.email,token:code,type:"signup"}),15000,"Email verification");
+        const {data,error}=await withAuthTimeout(supabaseClient.auth.verifyOtp({email:pendingSignup.email,token:code,type:"signup"}),15000,"Email verification");
         if(error)throw error;
         currentUser=data.user;
         await ensureProfile(currentUser,pendingSignup);
@@ -3274,7 +3274,7 @@ async function verifySignup(){
 loginForm.addEventListener("submit",async e=>{
     e.preventDefault();
     if(authBusy.login)return;
-    if(!supabase)return setAuthMessage("Supabase is not connected. Check the Project URL and Publishable Key.");
+    if(!supabaseClient)return setAuthMessage("Supabase is not connected. Check the Project URL and Publishable Key.");
     const email=document.getElementById("username").value.trim().toLowerCase();
     const password=document.getElementById("password").value;
     if(!email||!password)return setAuthMessage("Enter your email and password.");
@@ -3283,7 +3283,7 @@ loginForm.addEventListener("submit",async e=>{
     setAuthButtonLoading("signInBtn",true,"Signing in...");
     setAuthMessage("Signing in securely...");
     try{
-        const {data,error}=await withAuthTimeout(supabase.auth.signInWithPassword({email,password}),15000,"Sign in");
+        const {data,error}=await withAuthTimeout(supabaseClient.auth.signInWithPassword({email,password}),15000,"Sign in");
         if(error)throw error;
         currentUser=data.user;
         await showApp(currentUser);
@@ -3368,7 +3368,7 @@ function applyGuestMode(){
     document.getElementById("sidebarUsername").textContent="Guest";document.getElementById("sidebarUsername").nextElementSibling.textContent="Preview mode";
     document.body.classList.remove("member-mode");document.body.classList.add("dark");updateProfileUI();navTo("home");
 }
-async function logout(){if(supabase)await supabase.auth.signOut();currentUser=null;currentProfile=null;currentSettings=null;currentPosts=[];loginScreen.style.display="flex";switchAuth("login");applyGuestMode();}
+async function logout(){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSettings=null;currentPosts=[];loginScreen.style.display="flex";switchAuth("login");applyGuestMode();}
 function signOut(){logout();}
 
 /* =========================================================
@@ -4019,33 +4019,33 @@ function getProfileData(){return {...defaultProfile,...(currentProfile||{})};}
 function mapProfile(d){return {...defaultProfile,...d,displayName:d.display_name||defaultProfile.displayName,username:d.username||defaultProfile.username,status:d.status||defaultProfile.status,bio:d.bio||defaultProfile.bio,location:d.location||"",website:d.website||"",avatar:d.avatar||"V",accent:d.accent||"blue",posts:Number(d.posts||0),followers:Number(d.followers||0),following:Number(d.following||0),likes:Number(d.likes||0),showActivity:d.show_activity!==false,showFollowers:d.show_followers!==false,privateProfile:!!d.private_account,joinedAt:d.created_at||null};}
 async function loadUserData(user){
     if(!user){currentProfile=null;currentSettings=null;currentPosts=[];return;}
-    if(!supabase)throw new Error("Supabase is not configured.");
+    if(!supabaseClient)throw new Error("Supabase is not configured.");
     const [pr,sr,po]=await Promise.all([
-      supabase.from("profiles").select("*").eq("id",user.id).maybeSingle(),
-      supabase.from("user_settings").select("*").eq("user_id",user.id).maybeSingle(),
-      supabase.from("posts").select("id,caption,media_url,media_type,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(60)
+      supabaseClient.from("profiles").select("*").eq("id",user.id).maybeSingle(),
+      supabaseClient.from("user_settings").select("*").eq("user_id",user.id).maybeSingle(),
+      supabaseClient.from("posts").select("id,caption,media_url,media_type,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(60)
     ]);
     if(pr.error)throw pr.error;if(sr.error)throw sr.error;if(po.error&&po.error.code!=="42P01")throw po.error;
-    if(!pr.data){await ensureProfile(user);const {data,error}=await supabase.from("profiles").select("*").eq("id",user.id).single();if(error)throw error;currentProfile=mapProfile(data);}
+    if(!pr.data){await ensureProfile(user);const {data,error}=await supabaseClient.from("profiles").select("*").eq("id",user.id).single();if(error)throw error;currentProfile=mapProfile(data);}
     else currentProfile=mapProfile(pr.data);
     currentSettings=sr.data||{dark_mode:true};currentPosts=po.data||[];await loadDarkMode();
 }
 async function ensureProfile(user,signup){
-    if(!user||!supabase)return;
+    if(!user||!supabaseClient)return;
     const payload={id:user.id,username:signup?.username||user.user_metadata?.username||("member_"+user.id.slice(0,8)),display_name:signup?.name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Vybez Member",status:"Exploring Vybez ✨",bio:defaultProfile.bio,avatar:(signup?.name||"V").charAt(0).toUpperCase(),accent:"blue",show_activity:true,show_followers:true,private_account:false};
-    const {data,error}=await supabase.from("profiles").upsert(payload,{onConflict:"id"}).select().single();if(error)throw error;currentProfile=mapProfile(data);
-    const {data:settings,error:se}=await supabase.from("user_settings").upsert({user_id:user.id,dark_mode:true},{onConflict:"user_id",ignoreDuplicates:true}).select().maybeSingle();if(se)throw se;if(settings)currentSettings=settings;
+    const {data,error}=await supabaseClient.from("profiles").upsert(payload,{onConflict:"id"}).select().single();if(error)throw error;currentProfile=mapProfile(data);
+    const {data:settings,error:se}=await supabaseClient.from("user_settings").upsert({user_id:user.id,dark_mode:true},{onConflict:"user_id",ignoreDuplicates:true}).select().maybeSingle();if(se)throw se;if(settings)currentSettings=settings;
 }
 async function saveProfileData(profile){
-    if(!currentUser||!supabase){showToast("Sign in to save profile changes.");return;}
+    if(!currentUser||!supabaseClient){showToast("Sign in to save profile changes.");return;}
     const p={...getProfileData(),...profile};
     const payload={id:currentUser.id,username:p.username,display_name:p.displayName,status:p.status,bio:p.bio,location:p.location,website:p.website,avatar:p.avatar,accent:p.accent,show_activity:p.showActivity,show_followers:p.showFollowers,private_account:p.privateProfile};
-    const {data,error}=await supabase.from("profiles").upsert(payload,{onConflict:"id"}).select().single();
+    const {data,error}=await supabaseClient.from("profiles").upsert(payload,{onConflict:"id"}).select().single();
     if(error){console.error(error);showToast(error.message);return;}currentProfile=mapProfile(data);updateProfileUI();
 }
 async function saveUserSettings(changes={}){
-    if(!currentUser||!supabase){showToast("Sign in to save your settings.");return false;}
-    const {data,error}=await supabase.from("user_settings").upsert({user_id:currentUser.id,...changes,updated_at:new Date().toISOString()},{onConflict:"user_id"}).select().single();
+    if(!currentUser||!supabaseClient){showToast("Sign in to save your settings.");return false;}
+    const {data,error}=await supabaseClient.from("user_settings").upsert({user_id:currentUser.id,...changes,updated_at:new Date().toISOString()},{onConflict:"user_id"}).select().single();
     if(error){console.error(error);showToast("Settings not saved: "+error.message);return false;}
     currentSettings={...(currentSettings||{}),...data};await loadDarkMode();return true;
 }
@@ -4255,12 +4255,12 @@ function syncAccountChip(){
 async function initSupabaseApp(){
   document.body.classList.add("dark");
   loginScreen.style.display = "flex";
-  if(!SUPABASE_CONFIGURED || !supabase){
+  if(!SUPABASE_CONFIGURED || !supabaseClient){
     setAuthMessage("Supabase could not load. Check your internet connection and project settings, then refresh.");
     return;
   }
   // Register the listener first so a quick sign-in event is never missed.
-  supabase.auth.onAuthStateChange((event, session) => {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
     if(session?.user && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED")){
       currentUser = session.user;
       Promise.resolve().then(() => showApp(session.user)).catch(error => {
@@ -4279,7 +4279,7 @@ async function initSupabaseApp(){
     }
   });
   try {
-    const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await supabaseClient.auth.getSession();
     if(error) throw error;
     if(data?.session?.user){
       currentUser = data.session.user;
