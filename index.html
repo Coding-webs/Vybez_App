@@ -1708,6 +1708,10 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
 @media(max-width:760px){#profile .profile-posts-panel{margin:12px 8px}.profile-posts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#shorts .shorts-feed{grid-template-columns:repeat(2,minmax(0,1fr))}#shorts .tiktok-short{height:330px}}
 @media(max-width:480px){#shorts .shorts-feed{grid-template-columns:1fr}#shorts .tiktok-short{height:420px;max-width:360px;margin:0 auto;width:100%}.profile-posts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+
+<style id="vybez-redesign">:root{--vybez-accent:#a855f7;--vybez-accent2:#ec4899}body{background:#0b0b13!important;color:#f5f3ff!important}.sidebar,.mobile-header,.settings-card,.profile-panel,.music-list,.music-toolbar,.page{color:#f5f3ff}.sidebar{background:linear-gradient(180deg,#11111d,#171025)!important;border-right:1px solid #30243e!important}.nav button.active,.primary-btn{background:linear-gradient(135deg,#9333ea,#db2777)!important;color:white!important}.nav button:hover,.secondary-btn{border-color:#a855f7!important}.page-heading h1,.section-title h2{color:#f5f3ff}.music-toolbar,.music-list{background:#151321!important;border:1px solid #332744!important;border-radius:16px}.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.news-card{overflow:hidden;border:1px solid #38264c;background:#171323;border-radius:18px}.news-card img{width:100%;height:180px;object-fit:cover}.news-card div{padding:18px}.news-card h3{margin:9px 0}.news-card p{color:#c4b5fd}.news-card a{color:#e879f9;text-decoration:none;font-weight:700}.chat-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;min-height:430px}.chat-people,.chat-window{background:#171323;border:1px solid #38264c;border-radius:18px;padding:16px}.chat-person{display:block;width:100%;text-align:left;margin:10px 0;padding:12px;border:0;border-radius:12px;background:#241b34;color:#eee;cursor:pointer}.chat-window{display:flex;flex-direction:column}.chat-top{font-weight:700;padding-bottom:12px;border-bottom:1px solid #38264c}.chat-messages{flex:1;min-height:240px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.chat-empty{color:#a8a29e;text-align:center;margin:auto}.chat-bubble{max-width:80%;padding:10px 14px;border-radius:14px;background:#322143;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#9333ea,#db2777)}.chat-compose{display:flex;gap:8px}.chat-compose input{flex:1;min-width:0;padding:12px;border-radius:12px;background:#0e0b17;color:white;border:1px solid #49345f}.chat-compose button{white-space:nowrap}@media(max-width:650px){.chat-shell{grid-template-columns:1fr}.chat-people{display:flex;gap:5px;flex-wrap:wrap}.chat-person{width:auto;flex:1}}
+</style>
+
 </head>
 
 <body class="dark">
@@ -1790,22 +1794,12 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
             Home
         </button>
 
-        <button data-page="trailers">
-            <i class="fa-solid fa-film"></i>
-            Trailers
-        </button>
-
-        <button data-page="movies">
-            <i class="fa-solid fa-clapperboard"></i>
-            Movies
-        </button>
-
         <button data-page="music">
             <i class="fa-solid fa-music"></i>
             Music
         </button>
-        <button data-page="artists"><i class="fa-solid fa-microphone-lines"></i> Artists</button>
-
+        <button data-page="news"><i class="fa-solid fa-newspaper"></i> News</button>
+        <button data-page="chat"><i class="fa-solid fa-comments"></i> Chat</button>
         <button data-page="profile">
             <i class="fa-solid fa-user"></i>
             Profile
@@ -1973,7 +1967,7 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
         <div class="section-title">
 
             <h2>
-                Latest Videos
+                Latest Discoveries
             </h2>
 
             <span>
@@ -1995,61 +1989,9 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
          TRAILERS
     ====================================================== -->
 
-    <section
-        class="page"
-        id="trailers"
-    >
-
-        <div class="page-heading">
-
-            <h1>
-                <i class="fa-solid fa-film"></i>
-                Trailers
-            </h1>
-
-            <p>
-                Watch online trailers.
-            </p>
-
-        </div>
-
-        <div
-            class="movie-grid"
-            id="trailersGrid"
-        ></div>
-
-    </section>
-
-
     <!-- =====================================================
          MOVIES
     ====================================================== -->
-
-    <section
-        class="page"
-        id="movies"
-    >
-
-        <div class="page-heading">
-
-            <h1>
-                <i class="fa-solid fa-clapperboard"></i>
-                Movies
-            </h1>
-
-            <p>
-                Watch your online video collection.
-            </p>
-
-        </div>
-
-        <div
-            class="movie-grid"
-            id="moviesGrid"
-        ></div>
-
-    </section>
-
 
     <!-- =====================================================
          MUSIC
@@ -2134,20 +2076,15 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
     <!-- =====================================================
          ARTISTS
     ====================================================== -->
-    <section class="page" id="artists">
-        <div class="page-heading"><h1><i class="fa-solid fa-microphone-lines"></i> Artists</h1><p>Discover performers, genres and their music.</p></div>
-        <div class="artist-tools"><input class="artist-filter" id="artistSearch" type="search" placeholder="Search artists...">
-        <select class="artist-filter" id="artistGenre"><option value="all">All genres</option><option>Afrobeats</option><option>Afropop</option><option>Amapiano</option><option>Afro-fusion</option><option>Dancehall</option></select></div>
-        <div class="artist-grid" id="artistGrid"></div>
-    </section>
-
-
-
     <!-- =====================================================
          SETTINGS
     ====================================================== -->
 
     
+
+<section class="page" id="news"><div class="page-heading"><h1><i class="fa-solid fa-newspaper"></i> News</h1><p>Music, culture and entertainment updates.</p></div><div class="news-grid"><article class="news-card"><img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80" alt="Concert crowd"><div><small>Music • Discover</small><h3>New sounds and live moments</h3><p>Explore artist performances, releases and culture from across the scene.</p><a href="https://www.youtube.com/results?search_query=afrobeats+new+music" target="_blank" rel="noopener">Watch on YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></article><article class="news-card"><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=80" alt="Singer performing"><div><small>Artists • Trending</small><h3>Artists to explore this week</h3><p>Browse real performances and interviews through YouTube searches.</p><a href="https://www.youtube.com/results?search_query=African+artist+interviews" target="_blank" rel="noopener">Explore interviews <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></article><article class="news-card"><img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80" alt="Festival lights"><div><small>Culture • Live</small><h3>Live music and festival highlights</h3><p>Find highlights, live sessions and behind-the-scenes content.</p><a href="https://www.youtube.com/results?search_query=african+music+festival" target="_blank" rel="noopener">View highlights <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></article></div></section>
+<section class="page" id="chat"><div class="page-heading"><h1><i class="fa-solid fa-comments"></i> Chat</h1><p>Chat interface preview. Message delivery to other accounts requires a connected messaging backend.</p></div><div class="chat-shell"><aside class="chat-people"><h3>People</h3><button class="chat-person" onclick="selectChatPerson('Vybez Community')"><i class="fa-solid fa-users"></i> Vybez Community</button><button class="chat-person" onclick="selectChatPerson('Music Fans')"><i class="fa-solid fa-music"></i> Music Fans</button><button class="chat-person" onclick="selectChatPerson('Friends')"><i class="fa-solid fa-user-group"></i> Friends</button></aside><div class="chat-window"><div class="chat-top" id="chatTop"><i class="fa-solid fa-comments"></i> Vybez Community</div><div class="chat-messages" id="chatMessages"><div class="chat-empty">Welcome to chat. This demo lets you compose messages locally; it does not send them to other users yet.</div></div><form class="chat-compose" onsubmit="sendChatMessage(event)"><input id="chatInput" placeholder="Write a message..." autocomplete="off"><button class="primary-btn" type="submit"><i class="fa-solid fa-paper-plane"></i> Send</button></form></div></div></section>
+
 <section class="page" id="profile">
     <div class="profile-page-head">
         <div>
@@ -2263,7 +2200,7 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
             </div>
             <div class="profile-quick-grid">
                 <button onclick="showPage('music')"><i class="fa-solid fa-heart"></i><span>Liked music</span></button>
-                <button onclick="showPage('artists')"><i class="fa-solid fa-users"></i><span>Artists</span></button>
+                <button onclick="showPage('news')"><i class="fa-solid fa-newspaper"></i><span>News</span></button>
                 <button onclick="showPage('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
             </div>
         </div>
@@ -2576,6 +2513,9 @@ createMovieCards("moviesGrid");
 const artistCatalog=[
 {name:"Kato Waves",genre:"Afrobeats",followers:"128K"},{name:"Nia Sol",genre:"Afropop",followers:"96K"},{name:"Luma Ray",genre:"Amapiano",followers:"211K"},{name:"Juno K",genre:"Afro-fusion",followers:"74K"},{name:"Maya Vee",genre:"Afrobeats",followers:"302K"},{name:"Zuri Tone",genre:"Afropop",followers:"81K"},{name:"Kampala Kings",genre:"Amapiano",followers:"187K"},{name:"Nova K",genre:"Afro-fusion",followers:"66K"},{name:"Asha Blue",genre:"Afrobeats",followers:"143K"},{name:"Tano Beats",genre:"Afropop",followers:"59K"},{name:"Rico Sun",genre:"Dancehall",followers:"119K"},{name:"Imani Gold",genre:"Afro-fusion",followers:"88K"},{name:"Safi Rose",genre:"Afrobeats",followers:"174K"},{name:"Dara Flux",genre:"Amapiano",followers:"221K"},{name:"Leo Pulse",genre:"Afropop",followers:"72K"},{name:"Kira Moon",genre:"Afro-fusion",followers:"101K"},{name:"Mika Ray",genre:"Afrobeats",followers:"156K"},{name:"Ayo Nova",genre:"Afropop",followers:"133K"},{name:"Zane Fire",genre:"Dancehall",followers:"109K"},{name:"Lia Sky",genre:"Amapiano",followers:"196K"}];
 const shortData=[["Behind the Scenes","Kato Waves","New studio energy","dQw4w9WgXcQ"],["Movie Moments","Nia Sol","A scene worth replaying","M7lc1UVf-VE"],["Funny Auditions","Luma Ray","The stage was NOT ready","ScMzIvxBSi4"],["Music Challenge","Juno K","Can you match the beat?","ysz5S6PUM-U"],["Late Night Session","Maya Vee","One take. No edits.","dQw4w9WgXcQ"],["Amapiano Move","Dara Flux","Show us your version","M7lc1UVf-VE"]];
+
+let selectedChat="Vybez Community";function selectChatPerson(name){selectedChat=name;const t=document.getElementById('chatTop');if(t)t.textContent=name;const box=document.getElementById('chatMessages');if(box)box.innerHTML='<div class="chat-empty">Conversation with '+name+'. Messages are only stored in this page preview.</div>'; }function sendChatMessage(e){e.preventDefault();const input=document.getElementById('chatInput'),box=document.getElementById('chatMessages');if(!input||!box||!input.value.trim())return;const b=document.createElement('div');b.className='chat-bubble mine';b.textContent=input.value.trim();box.appendChild(b);input.value='';box.scrollTop=box.scrollHeight;}
+
 function navTo(pageName){navButtons.forEach(b=>b.classList.toggle("active",b.dataset.page===pageName));pages.forEach(p=>p.classList.toggle("active",p.id===pageName));document.getElementById("sidebar")?.classList.remove("open");if(pageName==="profile")updateProfileUI();if(pageName==="settings")loadSettingsPlus();}
 function showPage(pageName){navTo(pageName);}
 function renderArtists(){const grid=document.getElementById("artistGrid");if(!grid)return;const q=(document.getElementById("artistSearch")?.value||"").toLowerCase().trim(),g=document.getElementById("artistGenre")?.value||"all";const list=artistCatalog.filter(a=>(g==="all"||a.genre===g)&&(!q||a.name.toLowerCase().includes(q)||a.genre.toLowerCase().includes(q)));grid.innerHTML=list.map(a=>`<div class="artist-card" onclick="openArtist('${escapeHTML(a.name)}')"><div class="artist-avatar">${escapeHTML(a.name.split(" ").map(x=>x[0]).join("").slice(0,2))}</div><h3>${escapeHTML(a.name)} <span class="artist-verified"><i class="fa-solid fa-circle-check"></i></span></h3><p>${escapeHTML(a.genre)} • ${escapeHTML(a.followers)} followers</p></div>`).join("")||`<div class="no-results" style="grid-column:1/-1"><i class="fa-solid fa-microphone-lines"></i><h3>No artists found</h3><p>Try another name or genre.</p></div>`;}
