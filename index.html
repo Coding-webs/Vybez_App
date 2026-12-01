@@ -1753,6 +1753,38 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
 @media(max-width:420px){#chat .chat-compose{margin:0 10px 10px;padding:6px;gap:5px}#chat .chat-compose button{padding:0 12px}#chat .chat-people,#chat .chat-window{border-radius:18px!important}}
 </style>
 
+
+<style id="vybez-profile-chat-final-polish">
+#chat .chat-real-shell{width:100%;grid-template-columns:minmax(260px,330px) minmax(0,1fr)!important;min-height:calc(100vh - 190px)!important;gap:20px!important}
+#chat .chat-window{min-height:calc(100vh - 190px)!important}
+#chat .chat-user-list{max-height:calc(100vh - 340px)!important}
+#chat .chat-messages{min-height:calc(100vh - 390px)!important}
+#chat .chat-compose{min-height:66px;margin:0 22px 22px!important;padding:10px 12px!important}
+#chat .chat-attach-btn{width:46px;height:46px;flex:0 0 46px;border:1px solid rgba(192,132,252,.35);border-radius:14px;background:rgba(168,85,247,.16);color:#e9d5ff;font-size:20px;cursor:pointer}
+#chat .chat-attach-btn:disabled{opacity:.35;cursor:not-allowed}
+#chat .chat-attachment-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8b4fe;font-size:11px}
+#chat .chat-message-time{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+#chat .read-ticks{color:#67e8f9;font-size:12px}#chat .sent-tick{color:#ddd6fe;font-size:11px}
+#chat .pending-bubble{opacity:.8;border:1px dashed rgba(255,255,255,.35)}#chat .send-failed{border:1px solid #fb7185!important;opacity:1}
+#chat .chat-file-link{display:block;margin-top:8px;color:#f5d0fe;text-decoration:underline;overflow-wrap:anywhere}
+#profile{max-width:1180px;margin:0 auto;padding:clamp(12px,2.4vw,30px)!important}
+#profile .profile-page-head{padding:10px 4px 20px;align-items:center}
+#profile .profile-page-head h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.5px;background:linear-gradient(100deg,#fff,#d8b4fe 55%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#profile .profile-cover{height:230px;border-radius:26px;background-image:radial-gradient(circle at 18% 20%,rgba(255,255,255,.2),transparent 25%),radial-gradient(circle at 80% 70%,rgba(236,72,153,.28),transparent 32%),linear-gradient(120deg,#17112a,#38205b 48%,#6d245d)!important}
+#profile .profile-main-card{margin:-55px 20px 0;padding:22px 24px 22px 150px;min-height:150px;border-radius:24px;background:rgba(19,15,31,.97)!important;border:1px solid rgba(216,180,254,.18);box-shadow:0 22px 60px rgba(0,0,0,.32)}
+#profile .profile-avatar{width:112px;height:112px;border-radius:30px;border:5px solid #171126;box-shadow:0 12px 38px rgba(0,0,0,.4)}
+#profile .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#profile .profile-name-line h2{font-size:clamp(22px,3vw,29px);letter-spacing:-.7px}
+#profile .profile-stats-grid{gap:14px;margin:22px 20px}
+#profile .profile-stat{padding:22px 15px;border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border-color:rgba(216,180,254,.13)}
+#profile .profile-stat strong{font-size:26px;color:#fff}
+#profile .profile-content-grid,#profile .profile-posts-panel{margin:18px 20px}
+#profile .profile-panel,#profile .profile-posts-panel{border-radius:22px;background:linear-gradient(145deg,rgba(30,22,44,.95),rgba(17,15,27,.98));border:1px solid rgba(216,180,254,.13);box-shadow:0 14px 35px rgba(0,0,0,.16)}
+#profile .profile-panel{padding:24px}
+#profile .profile-bio{font-size:14px;color:#ddd3eb}
+@media(max-width:760px){#chat .chat-real-shell{min-height:0!important}#chat .chat-window{min-height:70vh!important}#chat .chat-messages{min-height:48vh!important}#chat .chat-user-list{max-height:none!important}#profile .profile-cover{height:165px}#profile .profile-main-card{margin: -42px 8px 0;padding:76px 16px 18px;min-height:0}#profile .profile-avatar-wrap{left:18px;top:-49px}#profile .profile-avatar{width:94px;height:94px}#profile .profile-stats-grid,#profile .profile-content-grid,#profile .profile-posts-panel{margin-left:8px;margin-right:8px}#profile .profile-actions{margin-top:14px}}
+</style>
+
 </head>
 
 <body class="dark">
@@ -2124,7 +2156,7 @@ body.dark #settings .settings-note,body.dark #settings small {color:#a7b2c4}
     
 
 <section class="page" id="news"><div class="page-heading"><h1><i class="fa-solid fa-newspaper"></i> News</h1><p>Music, culture and entertainment updates.</p></div><div class="news-grid"><article class="news-card"><img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80" alt="Concert crowd"><div><small>Music • Discover</small><h3>New sounds and live moments</h3><p>Explore artist performances, releases and culture from across the scene.</p><a href="https://www.youtube.com/results?search_query=afrobeats+new+music" target="_blank" rel="noopener">Watch on YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></article><article class="news-card"><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=80" alt="Singer performing"><div><small>Artists • Trending</small><h3>Artists to explore this week</h3><p>Browse real performances and interviews through YouTube searches.</p><a href="https://www.youtube.com/results?search_query=African+artist+interviews" target="_blank" rel="noopener">Explore interviews <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></article><article class="news-card"><img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80" alt="Festival lights"><div><small>Culture • Live</small><h3>Live music and festival highlights</h3><p>Find highlights, live sessions and behind-the-scenes content.</p><a href="https://www.youtube.com/results?search_query=african+music+festival" target="_blank" rel="noopener">View highlights <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></article></div></section>
-<section class="page" id="chat"><div class="page-heading"><h1><i class="fa-solid fa-comments"></i> Messages</h1><p>Find VybezApp members, open a conversation and message them directly.</p></div><div class="chat-shell chat-real-shell"><aside class="chat-people"><div class="chat-directory-head"><h3>Members</h3><button class="secondary-btn" onclick="loadChatUsers()" title="Refresh members"><i class="fa-solid fa-rotate"></i></button></div><input id="chatUserSearch" class="chat-search" placeholder="Search accounts..." oninput="filterChatUsers()"><div id="chatUserList" class="chat-user-list"><div class="chat-empty">Sign in to discover members.</div></div></aside><div class="chat-window"><div class="chat-top" id="chatTop">Select a member to chat</div><div class="chat-messages" id="chatMessages"><div class="chat-empty">Members appear on the left. Select an account to start a conversation.</div></div><form class="chat-compose" onsubmit="sendChatMessage(event)"><input id="chatInput" placeholder="Write a message..." autocomplete="off" disabled><button class="primary-btn" id="chatSendBtn" type="submit" disabled><i class="fa-solid fa-paper-plane"></i> Send</button></form></div></div></section>
+<section class="page" id="chat"><div class="page-heading"><h1><i class="fa-solid fa-comments"></i> Messages</h1><p>Find VybezApp members, open a conversation and message them directly.</p></div><div class="chat-shell chat-real-shell"><aside class="chat-people"><div class="chat-directory-head"><h3>Members</h3><button class="secondary-btn" onclick="loadChatUsers()" title="Refresh members"><i class="fa-solid fa-rotate"></i></button></div><input id="chatUserSearch" class="chat-search" placeholder="Search accounts..." oninput="filterChatUsers()"><div id="chatUserList" class="chat-user-list"><div class="chat-empty">Sign in to discover members.</div></div></aside><div class="chat-window"><div class="chat-top" id="chatTop">Select a member to chat</div><div class="chat-messages" id="chatMessages"><div class="chat-empty">Members appear on the left. Select an account to start a conversation.</div></div><form class="chat-compose" onsubmit="sendChatMessage(event)"><input id="chatInput" placeholder="Write a message..." autocomplete="off" disabled><input id="chatAttachmentInput" type="file" hidden onchange="handleChatAttachment(this)"><button class="chat-attach-btn" type="button" id="chatAttachBtn" onclick="document.getElementById('chatAttachmentInput').click()" title="Attach a file" disabled><i class="fa-solid fa-plus"></i></button><span id="chatAttachmentName" class="chat-attachment-name"></span><button class="primary-btn" id="chatSendBtn" type="submit" disabled><i class="fa-solid fa-paper-plane"></i> Send</button></form></div></div></section>
 
 <section class="page" id="profile">
     <div class="profile-page-head">
@@ -2560,9 +2592,33 @@ function chatEsc(v){return String(v||"").replace(/[&<>\"']/g,ch=>({"&":"&amp;","
 async function loadChatUsers(){const list=document.getElementById("chatUserList");if(!list)return;if(!currentUser||!supabaseClient){list.innerHTML='<div class="chat-empty">Please sign in first to view member accounts.</div>';return;}list.innerHTML='<div class="chat-empty">Loading members...</div>';try{const {data,error}=await supabaseClient.from("profiles").select("*").neq("id",currentUser.id).order("created_at",{ascending:false}).limit(250);if(error)throw error;chatUsersCache=data||[];renderChatUsers(chatUsersCache);}catch(e){list.innerHTML='<div class="chat-empty">Could not load accounts. Check the profiles table permissions and SQL setup.</div>';console.error("Chat directory",e);}}
 function renderChatUsers(users){const list=document.getElementById("chatUserList");if(!list)return;if(!users.length){list.innerHTML='<div class="chat-empty">No other member accounts found yet.</div>';return;}list.innerHTML=users.map(u=>{const name=u.display_name||u.full_name||u.name||u.username||"Vybez member",username=u.username?"@"+String(u.username).replace(/^@/,""):"Member",avatar=u.avatar_url||u.avatar||u.photo_url||"",active=selectedChatUser?.id===u.id;return `<button class="chat-user-item ${active?'active':''}" onclick="openChatWithUser('${String(u.id).replace(/[^a-zA-Z0-9-]/g,'')}')"><span class="chat-user-avatar">${avatar?`<img src="${chatEsc(avatar)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:`<i class="fa-solid fa-user"></i>`}</span><span class="chat-user-meta"><strong>${chatEsc(name)}</strong><small>${chatEsc(username)}${u.status?" • "+chatEsc(u.status):""}</small></span></button>`}).join("");}
 function filterChatUsers(){const q=(document.getElementById("chatUserSearch")?.value||"").toLowerCase();renderChatUsers(chatUsersCache.filter(u=>(u.display_name||u.full_name||u.name||u.username||"").toLowerCase().includes(q)||(u.username||"").toLowerCase().includes(q)));}
-async function openChatWithUser(id){selectedChatUser=chatUsersCache.find(u=>u.id===id)||null;if(!selectedChatUser)return;renderChatUsers(chatUsersCache);const title=document.getElementById("chatTop"),input=document.getElementById("chatInput"),btn=document.getElementById("chatSendBtn");if(title)title.textContent=selectedChatUser.display_name||selectedChatUser.full_name||selectedChatUser.username||"Member";if(input)input.disabled=false;if(btn)btn.disabled=false;await loadChatMessages();}
-async function loadChatMessages(){const box=document.getElementById("chatMessages");if(!box||!currentUser||!selectedChatUser)return;try{const {data,error}=await supabaseClient.from("chat_messages").select("id,sender_id,recipient_id,body,created_at").or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${selectedChatUser.id}),and(sender_id.eq.${selectedChatUser.id},recipient_id.eq.${currentUser.id})`).order("created_at",{ascending:true}).limit(300);if(error)throw error;box.innerHTML=(data||[]).map(m=>`<div class="chat-bubble ${m.sender_id===currentUser.id?'mine':''}">${chatEsc(m.body)}<div class="chat-message-time">${new Date(m.created_at).toLocaleString()}</div></div>`).join("")||'<div class="chat-empty">No messages yet. Say hello!</div>';box.scrollTop=box.scrollHeight;}catch(e){box.innerHTML='<div class="chat-empty">Messages could not load. Run the Chat SQL setup first.</div>';console.error(e);}}
-async function sendChatMessage(e){e.preventDefault();const input=document.getElementById("chatInput"),box=document.getElementById("chatMessages"),body=input?.value.trim();if(!body||!selectedChatUser||!currentUser||!supabaseClient)return;const btn=document.getElementById("chatSendBtn");if(btn)btn.disabled=true;try{const {error}=await supabaseClient.from("chat_messages").insert({sender_id:currentUser.id,recipient_id:selectedChatUser.id,body});if(error)throw error;input.value="";await loadChatMessages();}catch(err){showToast("Message failed: "+(err.message||"check Chat SQL"));}finally{if(btn)btn.disabled=false;}}
+async function openChatWithUser(id){selectedChatUser=chatUsersCache.find(u=>u.id===id)||null;if(!selectedChatUser)return;renderChatUsers(chatUsersCache);const title=document.getElementById("chatTop"),input=document.getElementById("chatInput"),btn=document.getElementById("chatSendBtn");if(title)title.textContent=selectedChatUser.display_name||selectedChatUser.full_name||selectedChatUser.username||"Member";if(input)input.disabled=false;if(btn)btn.disabled=false;const attach=document.getElementById("chatAttachBtn");if(attach)attach.disabled=false;await loadChatMessages();}
+async function loadChatMessages(){
+ const box=document.getElementById("chatMessages");if(!box||!currentUser||!selectedChatUser)return;
+ try{
+  const {data,error}=await supabaseClient.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at,attachment_url,attachment_name,attachment_type").or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${selectedChatUser.id}),and(sender_id.eq.${selectedChatUser.id},recipient_id.eq.${currentUser.id})`).order("created_at",{ascending:true}).limit(300);
+  if(error)throw error;
+  const messages=data||[];
+  const unread=messages.filter(m=>m.sender_id===selectedChatUser.id&&!m.read_at).map(m=>m.id);
+  if(unread.length){const {error:readErr}=await supabaseClient.from("chat_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(readErr)console.warn("Read receipts unavailable until updated SQL is run",readErr);}
+  box.innerHTML=messages.map(m=>{const mine=m.sender_id===currentUser.id;const status=mine?(m.read_at?'<i class="fa-solid fa-check-double read-ticks" title="Read"></i>':'<i class="fa-solid fa-check sent-tick" title="Sent"></i>'):'';const attachment=m.attachment_url?`<a class="chat-file-link" href="${chatEsc(m.attachment_url)}" target="_blank" rel="noopener"><i class="fa-solid fa-paperclip"></i> ${chatEsc(m.attachment_name||"Attachment")}</a>`:"";return `<div class="chat-bubble ${mine?'mine':''}">${m.body?chatEsc(m.body):''}${attachment}<div class="chat-message-time">${new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} ${status}</div></div>`;}).join("")||'<div class="chat-empty">No messages yet. Say hello!</div>';
+  box.scrollTop=box.scrollHeight;
+ }catch(e){box.innerHTML='<div class="chat-empty">Messages could not load. Run the updated Chat SQL setup first.</div>';console.error(e);}
+}
+let pendingChatFile=null;
+function handleChatAttachment(input){const file=input.files?.[0];if(!file)return;if(file.size>10*1024*1024){showToast("Attachments must be 10 MB or smaller.");input.value="";return;}pendingChatFile=file;const name=document.getElementById("chatAttachmentName");if(name)name.textContent=file.name;showToast("Attachment ready. Press Send to share it.");}
+async function sendChatMessage(e){
+ e.preventDefault();const input=document.getElementById("chatInput"),body=input?.value.trim()||"";if((!body&&!pendingChatFile)||!selectedChatUser||!currentUser||!supabaseClient)return;
+ const btn=document.getElementById("chatSendBtn"),box=document.getElementById("chatMessages");if(btn)btn.disabled=true;
+ const temp=document.createElement("div");temp.className="chat-bubble mine pending-bubble";temp.innerHTML=`${chatEsc(body||pendingChatFile?.name||"Attachment")}<div class="chat-message-time"><i class="fa-regular fa-clock"></i> Sending…</div>`;box?.appendChild(temp);if(box)box.scrollTop=box.scrollHeight;
+ try{
+  let attachment={};
+  if(pendingChatFile){const file=pendingChatFile,ext=(file.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"");const path=`${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;const {error:upErr}=await supabaseClient.storage.from("vybez-chat-files").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(upErr)throw upErr;const {data}=supabaseClient.storage.from("vybez-chat-files").getPublicUrl(path);attachment={attachment_url:data.publicUrl,attachment_name:file.name,attachment_type:file.type||"application/octet-stream"};}
+  const {error}=await supabaseClient.from("chat_messages").insert({sender_id:currentUser.id,recipient_id:selectedChatUser.id,body:body||`📎 ${pendingChatFile.name}`,...attachment});if(error)throw error;
+  input.value="";pendingChatFile=null;document.getElementById("chatAttachmentInput").value="";document.getElementById("chatAttachmentName").textContent="";await loadChatMessages();
+ }catch(err){temp.classList.add("send-failed");const meta=temp.querySelector(".chat-message-time");if(meta)meta.innerHTML='<i class="fa-solid fa-clock"></i> Not sent — tap Send to retry';showToast("Message failed: "+(err.message||"check Chat SQL and Storage"));}
+ finally{if(btn)btn.disabled=false;}
+}
 
 
 function navTo(pageName){navButtons.forEach(b=>b.classList.toggle("active",b.dataset.page===pageName));pages.forEach(p=>p.classList.toggle("active",p.id===pageName));document.getElementById("sidebar")?.classList.remove("open");if(pageName==="profile")updateProfileUI();if(pageName==="settings")loadSettingsPlus();}
@@ -4008,11 +4064,11 @@ async function ensureProfile(user,signup){
     const {data:settings,error:se}=await supabaseClient.from("user_settings").upsert({user_id:user.id,dark_mode:true},{onConflict:"user_id",ignoreDuplicates:true}).select().maybeSingle();if(se)throw se;if(settings)currentSettings=settings;
 }
 async function saveProfileData(profile){
-    if(!currentUser||!supabaseClient){showToast("Sign in to save profile changes.");return;}
+    if(!currentUser||!supabaseClient){showToast("Sign in to save profile changes.");return false;}
     const p={...getProfileData(),...profile};
     const payload={id:currentUser.id,username:p.username,display_name:p.displayName,status:p.status,bio:p.bio,location:p.location,website:p.website,avatar:p.avatar,accent:p.accent,show_activity:p.showActivity,show_followers:p.showFollowers,private_account:p.privateProfile};
     const {data,error}=await supabaseClient.from("profiles").upsert(payload,{onConflict:"id"}).select().single();
-    if(error){console.error(error);showToast(error.message);return;}currentProfile=mapProfile(data);updateProfileUI();
+    if(error){console.error(error);showToast(error.message);return false;}currentProfile=mapProfile(data);updateProfileUI();return true;
 }
 async function saveUserSettings(changes={}){
     if(!currentUser||!supabaseClient){showToast("Sign in to save your settings.");return false;}
@@ -4028,7 +4084,7 @@ function updateProfileUI(){
     const loc=document.getElementById("profileLocation");if(loc)loc.innerHTML='<i class="fa-solid fa-location-dot"></i> '+escapeHTML(p.location||"Add location");
     const web=document.getElementById("profileWebsite");if(web)web.innerHTML='<i class="fa-solid fa-link"></i> '+escapeHTML(p.website||"Add website");
     const joined=document.getElementById("profileJoined");if(joined){const d=p.joinedAt?new Date(p.joinedAt):null;joined.innerHTML='<i class="fa-solid fa-calendar"></i> '+(d&&!isNaN(d)?"Joined "+d.toLocaleDateString(undefined,{month:"short",year:"numeric"}):"Joined recently");}
-    ["profileAvatar","editorAvatar"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.style.background=accentGradient(p.accent);if(p.avatar&&p.avatar.startsWith("data:image/"))el.innerHTML='<img src="'+p.avatar+'" alt="Profile photo">';else el.textContent=p.avatar||name.charAt(0).toUpperCase();});
+    ["profileAvatar","editorAvatar"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.style.background=accentGradient(p.accent);if(p.avatar&&(/^(data:image\/|https?:\/\/)/i).test(p.avatar))el.innerHTML='<img src="'+escapeHTML(p.avatar)+'" alt="Profile photo">';else el.textContent=p.avatar||name.charAt(0).toUpperCase();});
     const cover=document.getElementById("profileCover");if(cover)cover.style.background=coverGradient(p.accent);
     const activity=document.getElementById("showActivityToggle"),followers=document.getElementById("showFollowersToggle"),priv=document.getElementById("privateProfileToggle");
     if(activity)activity.checked=p.showActivity!==false;if(followers)followers.checked=p.showFollowers!==false;if(priv)priv.checked=!!p.privateProfile;
@@ -4036,10 +4092,19 @@ function updateProfileUI(){
 }
 async function uploadProfilePhoto(input){
     const file=input.files?.[0];if(!file)return;
-    if(!file.type.startsWith("image/")){showToast("Choose an image file.");return;}
-    if(file.size>700*1024){showToast("Choose a photo smaller than 700 KB.");input.value="";return;}
-    if(!currentUser){showToast("Sign in before saving a profile photo.");input.value="";return;}
-    const reader=new FileReader();reader.onload=async()=>{const p=getProfileData();p.avatar=String(reader.result);await saveProfileData(p);showToast("Profile photo updated.");};reader.onerror=()=>showToast("Could not read that photo.");reader.readAsDataURL(file);input.value="";
+    if(!file.type.startsWith("image/")){showToast("Choose an image file.");input.value="";return;}
+    if(file.size>1200*1024){showToast("Profile photos must be 1,200 KB or smaller.");input.value="";return;}
+    if(!currentUser||!supabaseClient){showToast("Sign in before saving a profile photo.");input.value="";return;}
+    try{
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const path=`${currentUser.id}/profile-${Date.now()}.${ext}`;
+      const {error:upErr}=await supabaseClient.storage.from("vybez-avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+      if(upErr)throw upErr;
+      const {data}=supabaseClient.storage.from("vybez-avatars").getPublicUrl(path);
+      const p=getProfileData();p.avatar=data.publicUrl;const saved=await saveProfileData(p);if(!saved)throw new Error("Photo uploaded, but the profile record could not be saved.");
+      showToast("Profile photo saved permanently.");
+    }catch(err){console.error(err);showToast("Photo upload failed: "+(err.message||"Run the updated Vybez storage SQL."));}
+    finally{input.value="";}
 }
 function accentColor(accent) {
     return ({blue:"#3b82f6",purple:"#8b5cf6",pink:"#ec4899",green:"#22c55e",orange:"#f97316"})[accent] || "#3b82f6";
